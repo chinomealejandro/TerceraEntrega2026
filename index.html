@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra básica · Matrices 2x2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ===== MENÚ LATERAL IZQUIERDO ===== */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #0b2b40 0%, #123b4e 100%);
+            color: #e0f2fe;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 12px rgba(0, 20, 30, 0.3);
+            backdrop-filter: blur(2px);
+            transition: all 0.2s;
+        }
+
+        .sidebar-header {
+            padding: 1.8rem 1.2rem 1rem;
+            border-bottom: 1px solid #2c5a6e;
+        }
+
+        .sidebar-header h2 {
+            font-weight: 300;
+            font-size: 1.7rem;
+            letter-spacing: 1px;
+            color: #b8e2f2;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: #8ab3c9;
+            margin-top: 6px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1.5rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.2rem;
+            border-radius: 40px 12px 12px 40px;
+            margin-left: 0.5rem;
+            color: #cbd5e1;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: calc(100% - 0.5rem);
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .nav-item i {
+            font-style: normal;
+            font-size: 1.4rem;
+            min-width: 2rem;
+            text-align: center;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .nav-item:hover {
+            background: #1e4d60;
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: #227a94;
+            color: white;
+            box-shadow: 0 8px 14px -8px #04181f;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 1.2rem;
+            font-size: 0.75rem;
+            border-top: 1px solid #1f4b5c;
+            color: #90b8c7;
+            text-align: center;
+        }
+
+        /* ===== CONTENIDO PRINCIPAL ===== */
+        .main-content {
+            flex: 1;
+            padding: 2rem 2.5rem;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .page {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+
+        .page.active-page {
+            display: block;
+        }
+
+        @keyframes fade {
+            from { opacity: 0.3; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* tarjetas y estilos de matriz */
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem 2rem 2.2rem;
+            box-shadow: 0 20px 35px -8px rgba(0,34,51,0.15);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(148, 184, 202, 0.2);
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            font-weight: 300;
+            color: #0a2a33;
+            margin-bottom: 0.25rem;
+        }
+
+        h1 span {
+            font-weight: 600;
+            color: #1a6f86;
+        }
+
+        .subhead {
+            color: #2c5060;
+            font-size: 1.1rem;
+            border-left: 6px solid #2f8aa8;
+            padding-left: 1.5rem;
+            margin: 1rem 0 2rem 0;
+        }
+
+        .matrix-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2.5rem 3rem;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .matrix-box {
+            background: #edf4f9;
+            padding: 1.2rem 1.8rem;
+            border-radius: 24px;
+            display: inline-block;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.02), 0 10px 15px -8px #a0c0d0;
+        }
+
+        .matrix-box h3 {
+            font-weight: 400;
+            color: #1a4b5c;
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .matrix-input {
+            border-collapse: separate;
+            border-spacing: 10px;
+        }
+
+        .matrix-input td {
+            text-align: center;
+        }
+
+        .matrix-input input {
+            width: 70px;
+            height: 60px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 2px solid #cbdbe6;
+            border-radius: 16px;
+            background: white;
+            color: #0b4052;
+            box-shadow: 0 4px 6px rgba(0, 20, 30, 0.05);
+            transition: border 0.2s;
+        }
+
+        .matrix-input input:focus {
+            border-color: #2b879c;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(34, 122, 148, 0.2);
+        }
+
+        .operation-selector {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 2rem 0 0.5rem;
+        }
+
+        .op-btn {
+            background: white;
+            border: 1.5px solid #bbd5e2;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #134f63;
+            cursor: pointer;
+            transition: 0.15s;
+            box-shadow: 0 4px 8px -6px #264c5c;
+        }
+
+        .op-btn:hover {
+            background: #e1f0f7;
+            border-color: #388e9e;
+            transform: scale(0.97);
+        }
+
+        .op-btn.active-op {
+            background: #1b6c82;
+            border-color: #1b6c82;
+            color: white;
+            box-shadow: 0 6px 12px -6px #083946;
+        }
+
+        .resultado {
+            margin-top: 2.5rem;
+            background: #d9eaf3;
+            padding: 1.8rem 2rem;
+            border-radius: 40px;
+            color: #04242e;
+        }
+
+        .resultado h2 {
+            font-weight: 400;
+            font-size: 1.7rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .resultado .matriz-resultado {
+            background: #ffffffc9;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 1.2rem 2.2rem;
+            border-radius: 40px;
+            font-size: 2rem;
+            font-weight: 600;
+            border: 2px solid white;
+            box-shadow: 0 8px 18px -8px #1b4f5e;
+        }
+
+        .inline-matrix {
+            display: inline-grid;
+            grid-template-columns: repeat(2, 1.8em);
+            gap: 0.4rem 1rem;
+            text-align: center;
+            font-weight: 600;
+            margin: 0 6px;
+        }
+
+        .explanation-box {
+            background: #e3f0f5;
+            border-radius: 30px;
+            padding: 1.5rem 2rem;
+            line-height: 1.7;
+            color: #043b47;
+            font-size: 1.1rem;
+        }
+
+        .explanation-box strong {
+            color: #115e72;
+            font-weight: 600;
+        }
+
+        .matrix-preview {
+            font-family: 'Courier New', monospace;
+            background: #1b3340;
+            color: #bbe4f0;
+            padding: 0.8rem 1.8rem;
+            border-radius: 18px;
+            display: inline-block;
+            letter-spacing: 2px;
+        }
+
+        hr {
+            margin: 2rem 0;
+            border: 1px dashed #98b7c9;
+        }
+
+        /* Estilos para el contenedor del PDF */
+        .pdf-container {
+            width: 100%;
+            height: 800px;
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 1.5rem;
+        }
+
+        .pdf-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 20px;
+        }
+
+        .sustentacion-info {
+            background: #e8f0fe;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            border-left: 6px solid #2f8aa8;
+        }
+    </style>
+</head>
+<body>
+    <!-- MENÚ LATERAL IZQUIERDO -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>📘 álgebra 2x2</h2>
+            <p>matrices · operaciones</p>
+        </div>
+        <nav class="nav-menu" id="menuNavegacion">
+            <button class="nav-item active" data-page="intro">
+                <i>📌</i> Introducción
+            </button>
+            <button class="nav-item" data-page="suma">
+                <i>➕</i> Suma / Resta
+            </button>
+            <button class="nav-item" data-page="multiplicacion">
+                <i>✖️</i> Multiplicación
+            </button>
+            <button class="nav-item" data-page="determinante">
+                <i>🔢</i> Determinante
+            </button>
+            <button class="nav-item" data-page="inversa">
+                <i>🔄</i> Matriz inversa
+            </button>
+            <!-- NUEVA PESTAÑA SUSTENTACIÓN -->
+            <button class="nav-item" data-page="sustentacion">
+                <i>📄</i> Sustentación
+            </button>
+        </nav>
+        <div class="sidebar-footer">
+            curso básico · matrices 2x2
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL: PÁGINAS -->
+    <main class="main-content">
+        <!-- PÁGINA INTRO (explicación inicial) -->
+        <section id="page-intro" class="page active-page">
+            <div class="card" style="background: linear-gradient(145deg, #ffffff, #f6fcff);">
+                <h1>🧮 <span>Matrices 2x2</span> · Álgebra básica</h1>
+                <div class="subhead">Operaciones fundamentales explicadas paso a paso</div>
+                
+                <div class="explanation-box">
+                    <p style="font-size: 1.2rem;">🔷 <strong>¿Qué es una matriz 2x2?</strong></p>
+                    <p>Es un arreglo cuadrado de 4 números ordenados en 2 filas y 2 columnas. Por ejemplo:</p>
+                    <div style="display: flex; justify-content: center; margin: 1.2rem 0;">
+                        <div class="matrix-preview">
+                            |  a   b  |<br>
+                            |  c   d  |
+                        </div>
+                    </div>
+                    <p>En este curso usaremos matrices como <strong>A</strong> y <strong>B</strong> para practicar. 
+                    Cada operación tiene reglas sencillas. ¡Selecciona una del menú!</p>
+                </div>
+                
+                <hr>
+
+                <h2 style="font-weight: 300;">✏️ ¿Qué puedes hacer?</h2>
+                <ul style="margin: 1.5rem 0 0 2rem; font-size: 1.1rem; color: #124f63;">
+                    <li><strong>Suma/Resta:</strong> (A ± B) = sumas individuales.</li>
+                    <li><strong>Multiplicación:</strong> A·B (fila por columna).</li>
+                    <li><strong>Determinante:</strong> ad - bc (número asociado).</li>
+                    <li><strong>Inversa:</strong> si existe, (1/det)·[ d  -b ; -c  a ]</li>
+                </ul>
+                <p style="margin-top: 1.8rem; background: #cde3ed; padding: 0.8rem; border-radius: 60px; text-align: center;">
+                    ⚡ Usa el menú izquierdo para navegar y probar cada operación.
+                </p>
+            </div>
+        </section>
+
+        <!-- PÁGINA SUMA / RESTA -->
+        <section id="page-suma" class="page">
+            <div class="card">
+                <h1>➕ <span>Suma y Resta</span> de matrices</h1>
+                <p class="subhead">Operación elemento a elemento (misma posición)</p>
+
+                <div class="matrix-panel">
+                    <div class="matrix-box">
+                        <h3>Matriz A</h3>
+                        <table class="matrix-input" id="sumaA">
+                            <tr><td><input id="a11s" type="number" value="4"></td><td><input id="a12s" type="number" value="2"></td></tr>
+                            <tr><td><input id="a21s" type="number" value="1"></td><td><input id="a22s" type="number" value="7"></td></tr>
+                        </table>
+                    </div>
+                    <div style="font-size: 2.5rem; color: #1f708b;">±</div>
+                    <div class="matrix-box">
+                        <h3>Matriz B</h3>
+                        <table class="matrix-input" id="sumaB">
+                            <tr><td><input id="b11s" type="number" value="3"></td><td><input id="b12s" type="number" value="5"></td></tr>
+                            <tr><td><input id="b21s" type="number" value="0"></td><td><input id="b22s" type="number" value="2"></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="operation-selector">
+                    <button class="op-btn active-op" id="opSumaBtn">SUMA (A+B)</button>
+                    <button class="op-btn" id="opRestaBtn">RESTA (A−B)</button>
+                </div>
+
+                <div class="resultado" id="resultadoSumaResta">
+                    <h2>📋 Resultado</h2>
+                    <div id="matrizResultadoSR" class="matriz-resultado">
+                        | 7 &nbsp; 7 |<br>| 1 &nbsp; 9 |
+                    </div>
+                    <p style="margin-top: 1rem;">Cálculo: a11±b11 , a12±b12, etc.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA MULTIPLICACIÓN -->
+        <section id="page-multiplicacion" class="page">
+            <div class="card">
+                <h1>✖️ <span>Multiplicación</span> A · B</h1>
+                <p class="subhead">Producto matricial (fila de A × columna de B)</p>
+
+                <div class="matrix-panel">
+                    <div class="matrix-box">
+                        <h3>Matriz A</h3>
+                        <table class="matrix-input" id="multA">
+                            <tr><td><input id="a11m" type="number" value="2"></td><td><input id="a12m" type="number" value="0"></td></tr>
+                            <tr><td><input id="a21m" type="number" value="1"></td><td><input id="a22m" type="number" value="3"></td></tr>
+                        </table>
+                    </div>
+                    <div style="font-size: 2.5rem; color: #1f708b;">·</div>
+                    <div class="matrix-box">
+                        <h3>Matriz B</h3>
+                        <table class="matrix-input" id="multB">
+                            <tr><td><input id="b11m" type="number" value="1"></td><td><input id="b12m" type="number" value="4"></td></tr>
+                            <tr><td><input id="b21m" type="number" value="3"></td><td><input id="b22m" type="number" value="2"></td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <button class="op-btn" id="calcularMult" style="margin: 1rem 0 1.5rem; background: #1f6e85; color: white; border: none;">Calcular producto</button>
+
+                <div class="resultado">
+                    <h2>📋 A · B</h2>
+                    <div id="resultadoMult" class="matriz-resultado">
+                        | 2 &nbsp; 8 |<br>| 10 &nbsp; 10 |
+                    </div>
+                    <p style="margin-top: 1rem;">Fórmula: c11 = a11·b11 + a12·b21 , etc.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA DETERMINANTE -->
+        <section id="page-determinante" class="page">
+            <div class="card">
+                <h1>🔢 <span>Determinante</span> de una matriz</h1>
+                <p class="subhead">det(A) = a·d − b·c (escalar)</p>
+
+                <div class="matrix-box" style="margin-bottom: 1.5rem;">
+                    <h3>Matriz A</h3>
+                    <table class="matrix-input" id="detA">
+                        <tr><td><input id="a11d" type="number" value="5"></td><td><input id="a12d" type="number" value="3"></td></tr>
+                        <tr><td><input id="a21d" type="number" value="2"></td><td><input id="a22d" type="number" value="4"></td></tr>
+                    </table>
+                </div>
+
+                <button class="op-btn" id="calcularDet">Calcular determinante</button>
+
+                <div class="resultado" style="margin-top: 2rem;">
+                    <h2>det(A) = </h2>
+                    <div id="resultadoDet" style="font-size: 3rem; font-weight: 600;">14</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA INVERSA -->
+        <section id="page-inversa" class="page">
+            <div class="card">
+                <h1>🔄 <span>Matriz inversa</span> (2x2)</h1>
+                <p class="subhead">A<sup>−1</sup> = 1/det · [ d  -b ; -c  a ] (si det ≠ 0)</p>
+
+                <div class="matrix-box" style="margin-bottom: 1.5rem;">
+                    <h3>Matriz A</h3>
+                    <table class="matrix-input" id="invA">
+                        <tr><td><input id="a11i" type="number" value="4"></td><td><input id="a12i" type="number" value="3"></td></tr>
+                        <tr><td><input id="a21i" type="number" value="2"></td><td><input id="a22i" type="number" value="5"></td></tr>
+                    </table>
+                </div>
+
+                <button class="op-btn" id="calcularInv">Calcular inversa</button>
+
+                <div class="resultado">
+                    <h2>A<sup>−1</sup></h2>
+                    <div id="resultadoInv" class="matriz-resultado">
+                        | 0.357  -0.214 |<br>| -0.143  0.286 |
+                    </div>
+                    <p id="detInversaMsg" style="margin-top: 0.5rem;">(det = 14,  1/14 ≈ 0.0714)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NUEVA PÁGINA SUSTENTACIÓN -->
+        <section id="page-sustentacion" class="page">
+            <div class="card">
+                <h1>📄 <span>Sustentación</span> · Documento PDF</h1>
+                <p class="subhead">Material de apoyo y fundamentación teórica</p>
+                
+                <div class="sustentacion-info">
+                    <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">📌 <strong>Contenido del documento:</strong></p>
+                    <ul style="margin-left: 2rem; color: #124f63;">
+                        <li>Fundamentos de matrices 2x2</li>
+                        <li>Demostraciones de propiedades</li>
+                        <li>Ejercicios resueltos paso a paso</li>
+                        <li>Aplicaciones prácticas</li>
+                    </ul>
+                </div>
+
+                <!-- CONTENEDOR DEL PDF EMBEBIDO -->
+                <div class="pdf-container">
+                    <iframe src="https://drive.google.com/file/d/1QFPASrOlww0e0G9Q_5Q9pVrI5BmHqUVW/preview" allow="autoplay"></iframe>
+                </div>
+                
+                <p style="margin-top: 1rem; text-align: center; color: #2c5060;">
+                    ⬇️ Si no visualizas el PDF, puedes descargarlo desde <a href="https://drive.google.com/uc?export=download&id=1QFPASrOlww0e0G9Q_5Q9pVrI5BmHqUVW" target="_blank" style="color: #1a6f86; font-weight: 600;">este enlace</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function() {
+            // ---- SISTEMA DE PESTAÑAS / MENÚ LATERAL ----
+            const pages = {
+                intro: document.getElementById('page-intro'),
+                suma: document.getElementById('page-suma'),
+                multiplicacion: document.getElementById('page-multiplicacion'),
+                determinante: document.getElementById('page-determinante'),
+                inversa: document.getElementById('page-inversa'),
+                sustentacion: document.getElementById('page-sustentacion')  // NUEVA PÁGINA
+            };
+
+            const navButtons = document.querySelectorAll('.nav-item');
+
+            function activatePage(pageId) {
+                // ocultar todas
+                Object.values(pages).forEach(p => p.classList.remove('active-page'));
+                // mostrar activa
+                if (pages[pageId]) pages[pageId].classList.add('active-page');
+                
+                // actualizar clase active en botones menú
+                navButtons.forEach(btn => {
+                    const btnPage = btn.getAttribute('data-page');
+                    if (btnPage === pageId) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const pageId = btn.getAttribute('data-page');
+                    if (pageId) activatePage(pageId);
+                });
+            });
+
+            // ---------- FUNCIONES DE UTILIDAD PARA LEER MATRICES DESDE INPUTS----
+            function leerMatriz(prefix, suffix) {
+                // ejemplo: prefix 'a', suffix 's' -> a11s, a12s, a21s, a22s
+                return [
+                    [ parseFloat(document.getElementById(prefix + '11' + suffix).value) || 0,
+                      parseFloat(document.getElementById(prefix + '12' + suffix).value) || 0 ],
+                    [ parseFloat(document.getElementById(prefix + '21' + suffix).value) || 0,
+                      parseFloat(document.getElementById(prefix + '22' + suffix).value) || 0 ]
+                ];
+            }
+
+            // mostrar matriz 2x2 en un elemento (formato html)
+            function mostrarMatrizEnElemento(elId, matriz) {
+                const el = document.getElementById(elId);
+                if (el) {
+                    el.innerHTML = `| ${matriz[0][0].toFixed(3)}  ${matriz[0][1].toFixed(3)} |<br>| ${matriz[1][0].toFixed(3)}  ${matriz[1][1].toFixed(3)} |`;
+                }
+            }
+
+            // ---------- SUMA / RESTA ----------
+            const opSuma = document.getElementById('opSumaBtn');
+            const opResta = document.getElementById('opRestaBtn');
+            let operacionActual = 'suma'; // suma por defecto
+
+            opSuma.classList.add('active-op');
+            opSuma.addEventListener('click', () => {
+                operacionActual = 'suma';
+                opSuma.classList.add('active-op');
+                opResta.classList.remove('active-op');
+                calcularSumaResta();
+            });
+            opResta.addEventListener('click', () => {
+                operacionActual = 'resta';
+                opResta.classList.add('active-op');
+                opSuma.classList.remove('active-op');
+                calcularSumaResta();
+            });
+
+            function calcularSumaResta() {
+                let A = leerMatriz('a', 's');
+                let B = leerMatriz('b', 's');
+                let res = [[0,0],[0,0]];
+                if (operacionActual === 'suma') {
+                    res[0][0] = A[0][0] + B[0][0];
+                    res[0][1] = A[0][1] + B[0][1];
+                    res[1][0] = A[1][0] + B[1][0];
+                    res[1][1] = A[1][1] + B[1][1];
+                } else {
+                    res[0][0] = A[0][0] - B[0][0];
+                    res[0][1] = A[0][1] - B[0][1];
+                    res[1][0] = A[1][0] - B[1][0];
+                    res[1][1] = A[1][1] - B[1][1];
+                }
+                mostrarMatrizEnElemento('matrizResultadoSR', res);
+            }
+
+            // listeners a los 8 inputs de suma/resta
+            for (let id of ['a11s','a12s','a21s','a22s','b11s','b12s','b21s','b22s']) {
+                document.getElementById(id).addEventListener('input', calcularSumaResta);
+            }
+            calcularSumaResta(); // inicial
+
+            // ---------- MULTIPLICACIÓN ----------
+            function calcularMultiplicacion() {
+                let A = leerMatriz('a', 'm');
+                let B = leerMatriz('b', 'm');
+                let res = [[0,0],[0,0]];
+                res[0][0] = A[0][0]*B[0][0] + A[0][1]*B[1][0];
+                res[0][1] = A[0][0]*B[0][1] + A[0][1]*B[1][1];
+                res[1][0] = A[1][0]*B[0][0] + A[1][1]*B[1][0];
+                res[1][1] = A[1][0]*B[0][1] + A[1][1]*B[1][1];
+                mostrarMatrizEnElemento('resultadoMult', res);
+            }
+
+            document.getElementById('calcularMult').addEventListener('click', calcularMultiplicacion);
+            // listeners opcional (actualizar al cambiar inputs, pero preferimos botón)
+            for (let id of ['a11m','a12m','a21m','a22m','b11m','b12m','b21m','b22m']) {
+                document.getElementById(id).addEventListener('change', calcularMultiplicacion);
+            }
+            calcularMultiplicacion(); // valor inicial
+
+            // ---------- DETERMINANTE ----------
+            function calcularDeterminante() {
+                let A = leerMatriz('a', 'd');
+                let det = A[0][0]*A[1][1] - A[0][1]*A[1][0];
+                document.getElementById('resultadoDet').innerText = det.toFixed(3);
+            }
+            document.getElementById('calcularDet').addEventListener('click', calcularDeterminante);
+            for (let id of ['a11d','a12d','a21d','a22d']) {
+                document.getElementById(id).addEventListener('input', calcularDeterminante);
+            }
+            calcularDeterminante();
+
+            // ---------- INVERSA ----------
+            function calcularInversa() {
+                let A = leerMatriz('a', 'i');
+                let det = A[0][0]*A[1][1] - A[0][1]*A[1][0];
+                let msg = document.getElementById('detInversaMsg');
+                if (Math.abs(det) < 1e-9) {
+                    document.getElementById('resultadoInv').innerHTML = '|  no definida  |<br>|  det = 0  |';
+                    msg.innerText = 'La matriz es singular (det = 0). No tiene inversa.';
+                    return;
+                }
+                let inv = [[ A[1][1]/det, -A[0][1]/det],
+                           [-A[1][0]/det,  A[0][0]/det]];
+                mostrarMatrizEnElemento('resultadoInv', inv);
+                msg.innerText = `det = ${det.toFixed(3)}    1/det = ${(1/det).toFixed(4)}`;
+            }
+            document.getElementById('calcularInv').addEventListener('click', calcularInversa);
+            for (let id of ['a11i','a12i','a21i','a22i']) {
+                document.getElementById(id).addEventListener('input', calcularInversa);
+            }
+            calcularInversa();
+        })();
+    </script>
+</body>
+</html>
